@@ -169,6 +169,8 @@ def main():
         "epochs": cfg["epochs"], "final_val_acc": val_acc, "test_acc": test_acc,
         "total_time_sec": time.time() - t_total,
         "gpu_name": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
+        "torch_version": torch.__version__,
+        "torchvision_version": __import__("torchvision").__version__,
         "git_commit": git_commit(), "n_params": n_params,
         "param_MB": n_params * 4 / 2**20,
         "opt_state_MB": optimizer_state_bytes(opt) / 2**20,

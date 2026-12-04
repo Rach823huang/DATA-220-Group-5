@@ -88,25 +88,29 @@ In cell 6 set `MEMBER` to your letter and `PHASE` to the current phase, then run
 Each run takes **~20 min on a T4**. Results save straight to the shared Drive folder.
 If Colab disconnects, rerun cells 1–4 and then cell 6: finished runs are skipped.
 
-| Member | Role | Phase A (seed 0) | Phase B (chosen LR) | Analysis job | Report / slides section |
+| Member | Role | Phase A (seed 0) | Phase B (chosen LR) | Analysis job | Report section |
 |---|---|---|---|---|---|
-| **A** — _name_ | Training lead | low LR of each grid: sgd 0.05 · adamw 5e-4 · sfadamw 1e-3 | sgd s0 · adamw s1 · sfadamw s2 · sgd s3 · adamw s4 | repo upkeep, 5-epoch sanity run, memory table | Methods & protocol, memory |
-| **B** — _name_ | Sharpness lead | middle LR: sgd 0.1 · adamw 1e-3 · sfadamw 2.5e-3 | adamw s0 · sfadamw s1 · sgd s2 · adamw s3 · sfadamw s4 | `src/sharpness.py` on all checkpoints (notebook cell 7) | Sharpness λ_max & step-size stability |
-| **C** — _name_ | Stats & figures lead | high LR: sgd 0.2 · adamw 2e-3 · sfadamw 5e-3 | sfadamw s0 · sgd s1 · adamw s2 · sfadamw s3 · sgd s4 | picks Phase B LRs; runs stats + figures (cell 7) | Results (CI plot, ANOVA/TOST, anytime accuracy) |
+| **A** — _name_ | Training lead | sgd 0.05 · adamw 5e-4 | seed 0: sgd · adamw · sfadamw | repo upkeep, merges, bug fixes; checks all 24 runs (T4, same commit, none missing) | Methods & protocol |
+| **B** — _name_ | Sharpness lead | sfadamw 1e-3 · sgd 0.1 | seed 1: sgd · adamw · sfadamw | `src/sharpness.py` on all Phase B checkpoints (section 7) | Sharpness λ_max & step-size stability |
+| **C** — _name_ | Stats lead | adamw 1e-3 · sfadamw 2.5e-3 | seed 2: sgd · adamw · sfadamw | picks Phase B LRs; runs `analysis/stats.py` (section 7) | Results (CIs, ANOVA/TOST, anytime accuracy) |
+| **D** — _name_ | Figures & memory lead | sgd 0.2 · adamw 2e-3 | seed 3: sgd · adamw · sfadamw | runs `analysis/figures.py` (section 8), checks every chart (axis units, legend, caption, grayscale); memory table (hand vs code vs peak) | Figures, memory |
+| **E** — _name_ | Report lead | sfadamw 5e-3 | seed 4: sgd · adamw · sfadamw | optional: one Schedule-Free run without warmup ([response_to_feedback.md](docs/response_to_feedback.md) §2) | Introduction, baselines, discussion, limitations; assembles the report |
 
-Everyone: **8 runs ≈ 2.7 GPU-hours.** The Phase B lists are rotated, so every seed gets all three optimizers and each
-person runs every optimizer. That way any session-to-session GPU differences don't line up with one optimizer.
+Each member: **4–5 runs ≈ 1.5 GPU-hours**, everyone at the same time on their own Colab. In Phase B each member runs one
+seed for all three optimizers, so a seed's three runs share one person's Colab sessions: any session-to-session GPU
+difference falls on the seed (the pairing factor the paired tests already account for), never on one optimizer.
+Write your `torch` version in the run tracker's Notes column (Colab updates it over time; it is also saved in each run summary).
 
 ### Order of work
 1. **Setup:** everyone passes the smoke test.
 2. **Phase A** (9 runs, `PHASE = 'A'`). Uses validation accuracy only; the test set is never touched.
-3. **Choose LRs (Member C).** Run the first part of cell 7. Put the best LR per optimizer into `configs/chosen_lrs.sh`
+3. **Choose LRs (Member C).** Run the stats cell in section 7 on the Phase A logs. Put the best LR per optimizer into `configs/chosen_lrs.sh`
    and set `CHOSEN=1`. If a best LR is at the edge of its grid (the report flags it), run one extra LR one step further
    first, e.g. `python src/train.py --optimizer sfadamw --lr 1e-2 --seed 0 --phase A --out_dir "$OUT/phaseA"`.
    Commit and push the change, then post "LRs chosen" in the chat.
 4. **Phase B** (15 runs, `PHASE = 'B'`). Cell 2 pulls the chosen LRs automatically.
-5. **Sharpness (Member B)**, then **stats + figures (Member C)**: cell 7.
-6. **Report and slides:** each person writes their section and 2–3 slides; then merge and rehearse.
+5. **Sharpness (Member B, section 7)**, then **stats (Member C, section 7)**, then **figures + memory table (Member D, section 8)**.
+6. **Report:** each member writes their section; Member E assembles it. Slides are made together.
 
 ### Rules (they keep the comparison fair)
 - Official runs only with code from `main` (the notebook always uses `main`; the commit hash is saved in each run summary).
