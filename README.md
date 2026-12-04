@@ -77,7 +77,7 @@ checked that both AdamW variants apply weight decay the same way (lr × wd per s
 1. **Shared Drive folder:** [optimizer-project](https://drive.google.com/drive/folders/1pJFeKtVhw8Scx5YjvDpFlbOuPmyc-R-N?usp=sharing). Open the link → in Google Drive, go to
    **Shared with me** → right-click `optimizer-project` → **Organize → Add shortcut** → **My Drive**.
    *(Without the shortcut, Colab cannot see the folder. Don't rename it or make your own copy.)*
-      **Run tracker (Google Sheet):** [run tracker](https://docs.google.com/spreadsheets/d/1N3RVhkRKQUPVoQEVH1py46Wgf17-dNeirt4DdYHXcvQ/edit). Set your run to *running* when you start it and *done* when it finishes.
+2. **Run tracker (Google Sheet):** [run tracker](https://docs.google.com/spreadsheets/d/1N3RVhkRKQUPVoQEVH1py46Wgf17-dNeirt4DdYHXcvQ/edit). Set your run to *running* when you start it and *done* when it finishes.
 3. **Open the notebook in Colab.** Colab → **File → Open notebook → GitHub** tab → paste
    `Rach823huang/DATA-220-Group-5` → open **`notebooks/colab_team.ipynb`** → **File → Save a copy in Drive**.
 4. **Runtime → Change runtime type → T4 GPU → Save.**
