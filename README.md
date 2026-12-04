@@ -1,56 +1,82 @@
 # DATA-220-Group-5
-## SGD vs. AdamW vs. Schedule-Free AdamW
+## SGD vs. AdamW vs. Schedule-Free AdamW on ResNet-18 / CIFAR-10
 
 ### Overview
-We compare three optimizers for training ResNet-18 on CIFAR-10,
-focusing on test accuracy, Hessian sharpness, and memory usage.
+SGD and AdamW reach their best accuracy only with a learning-rate **schedule**: a short warmup, then a decay to zero
+(cosine). The decay has a hidden cost: its shape depends on the total training length *T*, which must be fixed before
+training starts. Stopping early or training longer means rerunning. **Schedule-Free AdamW** (Defazio et al., NeurIPS 2024)
+claims to remove the decay, and with it the need to know *T*, without losing accuracy. We test that claim on ResNet-18 /
+CIFAR-10 under an identical compute budget, with enough seeds and the right statistical tests to tell a real
+difference from noise.
 
-### Research Questions
-- Does Schedule-Free AdamW achieve accuracy equivalent to SGD
-  and AdamW within ±0.5 percentage points?
-- How does solution sharpness relate to test accuracy?
-- How much memory does each optimizer require?
-- Is Schedule-Free's benefit (usable at any epoch, no need to fix the training length) real? Measured as validation accuracy at epochs 10 and 25.
+### Research questions
+1. **Q1, accuracy:** Is Schedule-Free AdamW's test accuracy statistically **equivalent** (within ±0.5 percentage points) to tuned SGD and AdamW?
+2. **Q2, type of solution:** Do the three optimizers end in minima of different **sharpness** (largest Hessian eigenvalue λ_max), and does sharpness relate to accuracy?
+3. **Benefit check:** Is Schedule-Free's advantage real (a usable model at any epoch, no need to fix *T*), and is it free (same memory and time)?
 
-### Experiment Plan
-- **Model:** ResNet-18 adapted for CIFAR-10
-- **Data split:** 45,000 training / 5,000 validation / 10,000 test
-- **Phase A:** 9 learning-rate tuning runs
-- **Phase B:** 15 main runs — 3 optimizers × 5 seeds
-- **Fair comparison:** consistent training settings, matched seeds,
-  and recorded GPU/package versions
+### Answers to the instructor's feedback
+*Full version with references: [`docs/response_to_feedback.md`](docs/response_to_feedback.md).*
+
+**Why does Schedule-Free AdamW warm up?** "Schedule-free" removes the **decay**, not the warmup. Decay depends on *T*;
+a warmup is a fixed ~700 steps whatever the training length (the official library has a `warmup_steps` argument).
+Adam-type optimizers need warmup because their per-weight step scale is estimated from very few gradients at the start,
+so the first steps move all 11.2M weights by the full learning rate. Schedule-Free also down-weights warmup steps in its
+weight average (weight ∝ lr²). **All three optimizers get the identical 2-epoch warmup,** so the only difference left is
+*cosine decay* vs *no decay*: exactly the variable we are testing.
+
+**What is the benefit?** No need to choose *T* in advance (the averaged weights are usable at any point), fewer settings
+to tune (no decay shape or final LR), and the same memory as AdamW. Costs: `optimizer.train()/eval()` calls and a
+BatchNorm recalibration before each evaluation.
+
+**Why these metrics?** Each one answers exactly one question:
+
+| Question | Metric | Why it is needed | Decision rule |
+|---|---|---|---|
+| Q1 | Test accuracy, 5 seeds per optimizer; mean ± 95% CI | Seed-to-seed noise (~0.1–0.3 pp) is the size of the expected gaps; one run is not enough | — |
+| Q1 | Repeated-measures ANOVA + paired t-tests (Holm) | Is there *any* difference among the three? | p < 0.05 |
+| Q1 | **Equivalence test (TOST), ±0.5 pp** | A non-significant ANOVA does **not** prove "equal"; only TOST can show equivalence | 90% CI of the difference inside ±0.5 pp |
+| Q2 | **λ_max** of the training-loss Hessian (power iteration with Hessian-vector products) | Equal accuracy can hide different minima; a loss curve cannot show this. Flat minima tend to generalize better | ANOVA on λ_max; Spearman ρ with accuracy (suggestive, n = 15) |
+| Benefit | **Anytime accuracy**: validation accuracy at epochs 10 and 25 | Directly tests the "no *T* needed" claim; read from the logs, no extra runs | Schedule-Free ahead mid-run and equivalent at the end |
+| Benefit | **Optimizer memory** (hand count vs code vs peak GPU) and **wall time** | "Free" means no extra cost | SF memory = AdamW (2 extra weight copies), SGD = 1 |
+| Exploratory | Step-size stability: lr × curvature ÷ threshold | Links λ_max to the gradient-descent lecture; not needed for Q1/Q2 | ratio ≈ 1 → "edge of stability" |
+
+**Changes made after the feedback:** added the anytime-accuracy metric; corrected the step-size limit (2/λ is for plain
+gradient descent; with momentum 0.9 it is 3.8/lr, and Adam needs the preconditioned curvature, limit 38/lr), now also
+measured at epochs 10 and 25; made the statistics plan consistent (paired tests primary, Welch tests as a robustness check);
+checked that both AdamW variants apply weight decay the same way (lr × wd per step).
+
+### Experiment plan (locked in [`docs/protocol.md`](docs/protocol.md) / `configs/protocol.yaml`)
+- **Model:** ResNet-18 adapted for CIFAR-10 (3×3 stem, no max-pool), 11,173,962 parameters
+- **Data:** 45,000 train / 5,000 validation (stratified, 500 per class, `configs/val_indices.json`) / 10,000 test, used **once** at the end
+- **Same budget for all:** 50 epochs · batch 128 · 2-epoch linear warmup · mixed precision (fp16) · same augmentation · results from the final epoch
+- **Schedules:** SGD and AdamW use cosine decay to 0; Schedule-Free AdamW uses a constant LR after warmup (no decay)
+- **Fixed settings:** SGD momentum 0.9, wd 5e-4; AdamW and Schedule-Free betas (0.9, 0.999), wd 0.05. **Only the LR is tuned.**
+- **Phase A:** 9 LR-tuning runs (3 LRs × 3 optimizers, seed 0, validation accuracy)
+- **Phase B:** 15 main runs (3 optimizers × seeds 0–4 at the chosen LR); seed *k* gives every optimizer the same initial weights and data order
+- **Recorded:** GPU (T4 for every run), package versions (`requirements.txt`), git commit hash in every run summary
 
 ### Analysis
-- Mean test accuracy and 95% confidence intervals (see [`docs/response_to_feedback.md`](docs/response_to_feedback.md) for why each metric is needed)
-- Difference and equivalence tests accounting for matched seeds
-- Hessian sharpness estimates and correlation with accuracy
-- Learning curves, comparison plots, and memory table
+- Mean test accuracy ± 95% CI; repeated-measures ANOVA; paired t-tests with Holm correction; **TOST (±0.5 pp)** for Schedule-Free vs each baseline
+- Robustness: Levene, Welch ANOVA, Welch t-tests, Welch TOST
+- λ_max per run, the same tests on λ_max, and Spearman correlation with test accuracy
+- Anytime accuracy at epochs 10 / 25 / 50; memory table; learning curves, CI plot, sharpness plots
 
-### Setup and Collaboration
-- Use Google Colab with the agreed GPU and package versions.
-- Each member completes the environment check and smoke test.
-- Store code in GitHub and checkpoints/logs in shared Google Drive.
-- Track experiment owners, settings, status, and results in a shared sheet.
-- Keep Phase A and B outputs separate.
+**Run naming:** `{dataset}_{optimizer}_lr{lr}_seed{seed}` · Phase A and B outputs are kept in separate folders.
 
-**Run naming:** `{dataset}_{optimizer}_lr{lr}_seed{seed}`
-
-### Current Status
-- ✅ Repo structure, protocol, and full pipeline code (training, sharpness, statistics, figures, Colab notebook)
-- ✅ Smoke test passes on a Colab T4; real-data check passed; 5-epoch SGD sanity run reached 84.4% validation accuracy
-- ⏳ Next: every member passes the smoke test → Phase A (9 runs) → choose LRs → Phase B (15 runs) → analysis
-
-📄 **Read first:** [`docs/response_to_feedback.md`](docs/response_to_feedback.md) answers the professor's feedback (why Schedule-Free uses warmup, what its benefit is, why each metric). Locked settings: [`docs/protocol.md`](docs/protocol.md).
+### Current status
+- ✅ Repo structure, locked protocol, full pipeline code (training, sharpness, statistics, figures, Colab notebook)
+- ✅ Plan revised to answer the instructor's feedback (see above)
+- ✅ Smoke test passes on a Colab T4; real-data check passed; 5-epoch SGD sanity run reached 84.4% validation accuracy (~20 min per full run)
+- ⏳ Next: every member passes the smoke test → Phase A (9 runs) → choose LRs → Phase B (15 runs) → sharpness → statistics → report
 
 ---
 
 ## ✅ What you need to do (teammates)
 
 ### One-time setup (~15 min)
-1. **Shared Drive folder:** [optimizer-project](PASTE_LINK_HERE). Open the link → in Google Drive, go to
+1. **Shared Drive folder:** [optimizer-project](https://drive.google.com/drive/folders/1pJFeKtVhw8Scx5YjvDpFlbOuPmyc-R-N?usp=sharing). Open the link → in Google Drive, go to
    **Shared with me** → right-click `optimizer-project` → **Organize → Add shortcut** → **My Drive**.
    *(Without the shortcut, Colab cannot see the folder. Don't rename it or make your own copy.)*
-   *(Without the shortcut, Colab cannot see the folder.)*
 2. **Open the notebook in Colab.** Colab → **File → Open notebook → GitHub** tab → paste
    `Rach823huang/DATA-220-Group-5` → open **`notebooks/colab_team.ipynb`** → **File → Save a copy in Drive**.
 3. **Runtime → Change runtime type → T4 GPU → Save.**
@@ -124,7 +150,7 @@ git checkout -b my-change
 git add -A && git commit -m "describe the change" && git push -u origin my-change
 ```
 
-## Verified so far
+## Verified so far (Dec 3)
 - Smoke test passes on Colab T4.
 - Real-data check: 45,000 train / 5,000 val / 352 steps per epoch; 11,173,962 parameters.
 - 5-epoch SGD sanity run (lr 0.1, seed 0): validation accuracy 47.9 → 58.8 → 69.7 → 80.7 → **84.4%**, ~21 s/epoch,
