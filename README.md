@@ -47,8 +47,9 @@ focusing on test accuracy, Hessian sharpness, and memory usage.
 ## ✅ What you need to do (teammates)
 
 ### One-time setup (~15 min)
-1. **Shared Drive folder.** Open the `optimizer-project` folder link that was shared with you → in Google Drive, go to
+1. **Shared Drive folder:** [optimizer-project](PASTE_LINK_HERE). Open the link → in Google Drive, go to
    **Shared with me** → right-click `optimizer-project` → **Organize → Add shortcut** → **My Drive**.
+   *(Without the shortcut, Colab cannot see the folder. Don't rename it or make your own copy.)*
    *(Without the shortcut, Colab cannot see the folder.)*
 2. **Open the notebook in Colab.** Colab → **File → Open notebook → GitHub** tab → paste
    `Rach823huang/DATA-220-Group-5` → open **`notebooks/colab_team.ipynb`** → **File → Save a copy in Drive**.
