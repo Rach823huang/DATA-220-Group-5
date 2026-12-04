@@ -77,10 +77,11 @@ checked that both AdamW variants apply weight decay the same way (lr × wd per s
 1. **Shared Drive folder:** [optimizer-project](https://drive.google.com/drive/folders/1pJFeKtVhw8Scx5YjvDpFlbOuPmyc-R-N?usp=sharing). Open the link → in Google Drive, go to
    **Shared with me** → right-click `optimizer-project` → **Organize → Add shortcut** → **My Drive**.
    *(Without the shortcut, Colab cannot see the folder. Don't rename it or make your own copy.)*
-2. **Open the notebook in Colab.** Colab → **File → Open notebook → GitHub** tab → paste
+      **Run tracker (Google Sheet):** [run tracker](https://docs.google.com/spreadsheets/d/1N3RVhkRKQUPVoQEVH1py46Wgf17-dNeirt4DdYHXcvQ/edit). Set your run to *running* when you start it and *done* when it finishes.
+3. **Open the notebook in Colab.** Colab → **File → Open notebook → GitHub** tab → paste
    `Rach823huang/DATA-220-Group-5` → open **`notebooks/colab_team.ipynb`** → **File → Save a copy in Drive**.
-3. **Runtime → Change runtime type → T4 GPU → Save.**
-4. Run cells **1–5**. Cell 5 must end with **`SMOKE TEST PASSED`**. Post a screenshot in the group chat.
+4. **Runtime → Change runtime type → T4 GPU → Save.**
+5. Run cells **1–5**. Cell 5 must end with **`SMOKE TEST PASSED`**. Post a screenshot in the group chat.
 
 ### Your runs
 In cell 6 set `MEMBER` to your letter and `PHASE` to the current phase, then run it.
@@ -110,7 +111,7 @@ person runs every optimizer. That way any session-to-session GPU differences don
 ### Rules (they keep the comparison fair)
 - Official runs only with code from `main` (the notebook always uses `main`; the commit hash is saved in each run summary).
 - Always a **T4** GPU. Never use the test set for decisions. Don't edit `configs/protocol.yaml` without group agreement.
-- Mark each run in the run tracker (todo / running / done / failed).
+- Mark each run in the [run tracker](https://docs.google.com/spreadsheets/d/1N3RVhkRKQUPVoQEVH1py46Wgf17-dNeirt4DdYHXcvQ/edit) (todo / running / done / failed).
 
 ---
 
