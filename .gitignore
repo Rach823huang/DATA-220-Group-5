@@ -1,0 +1,13 @@
+# Datasets and model checkpoints are too large for GitHub
+data/
+*.pt
+*.pth
+*.ckpt
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Notebook / OS clutter
+.ipynb_checkpoints/
+.DS_Store
