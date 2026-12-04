@@ -11,3 +11,6 @@ __pycache__/
 # Notebook / OS clutter
 .ipynb_checkpoints/
 .DS_Store
+
+# Run outputs live in the shared Google Drive, not GitHub
+outputs/

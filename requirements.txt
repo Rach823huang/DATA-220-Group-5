@@ -1,0 +1,10 @@
+# Pin exact versions on your platform with `pip freeze` and commit (protocol 1.3)
+torch>=2.1
+torchvision>=0.16
+schedulefree>=1.4
+numpy
+scipy
+pandas
+statsmodels
+matplotlib
+PyYAML

@@ -1,0 +1,61 @@
+# Locked experimental protocol. Changing anything here after merge to main
+# needs group agreement and a dated note in docs/protocol.md.
+
+dataset: cifar10
+num_classes: 10
+data_root: ./data
+split_seed: 42
+val_per_class: 500            # 5,000 validation images, balanced
+val_indices_file: configs/val_indices.json
+
+# CIFAR-10 statistics (from the training set)
+mean: [0.4914, 0.4822, 0.4465]
+std:  [0.2470, 0.2435, 0.2616]
+
+# Compute budget: identical for every optimizer
+epochs: 50
+batch_size: 128
+drop_last: false              # 352 steps / epoch -> 17,600 total steps
+warmup_epochs: 2              # linear warmup for ALL three optimizers (704 steps)
+amp: true                     # fp16 autocast + GradScaler on T4; sharpness is fp32
+num_workers: 2
+
+# Checkpoints kept for analysis (final epoch is always saved).
+# The mid-training ones feed the "anytime accuracy" and step-size-stability analyses.
+extra_checkpoint_epochs: [10, 25]
+
+phase_a_seed: 0
+phase_b_seeds: [0, 1, 2, 3, 4]
+
+optimizers:
+  sgd:
+    momentum: 0.9
+    nesterov: false
+    weight_decay: 5.0e-4
+    schedule: warmup_cosine
+    lr_grid: [0.05, 0.1, 0.2]
+  adamw:
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    weight_decay: 0.05
+    schedule: warmup_cosine
+    lr_grid: [5.0e-4, 1.0e-3, 2.0e-3]
+  sfadamw:
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    weight_decay: 0.05          # same as AdamW; library applies lr*wd per step, like AdamW
+    schedule: warmup_only       # warmup via the optimizer's own warmup_steps; NO decay
+    weight_lr_power: 2.0        # library default: warmup iterates get weight ~ lr^2 in the average
+    bn_recal_batches: 50
+    lr_grid: [1.0e-3, 2.5e-3, 5.0e-3]
+
+sharpness:
+  n_images: 2048
+  subset_seed: 123
+  batch_size: 256
+  max_iters: 50
+  rel_tol: 0.01
+
+stats:
+  alpha: 0.05
+  equivalence_margin_pp: 0.5
