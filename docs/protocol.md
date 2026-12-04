@@ -46,5 +46,5 @@ Test accuracy + TOST → Q1 (equivalence). λ_max → Q2 (type of solution). Any
 (no T needed). Memory/time → "free". Step-size stability → exploratory link to the gradient-descent lecture.
 
 ## Change log
-- (date) Plan revised after instructor feedback: added anytime-accuracy metric; corrected the step-size limit
+- 2026-12-03: Plan revised after instructor feedback: added anytime-accuracy metric; corrected the step-size limit
   formula for momentum/Adam; unified the statistics plan (paired primary, Welch robustness); added extra checkpoints.

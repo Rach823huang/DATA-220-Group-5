@@ -1,1 +1,1 @@
-Analysis and figure notebooks.
+- `colab_team.ipynb`: the notebook every member uses. GPU check, clone, Drive, CIFAR-10 cache, smoke test, your runs (`my_runs.sh`), and the lead-only analysis cells.

@@ -1,1 +1,3 @@
-Protocol (protocol.md) and meeting notes.
+- `response_to_feedback.md`: answers the instructor's feedback (approach, why warmup, benefit of Schedule-Free, why each metric) and lists the plan changes
+- `protocol.md`: locked experimental protocol with a reason for each decision, plus the change log
+- Meeting notes go here too.
