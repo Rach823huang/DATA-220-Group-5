@@ -112,7 +112,7 @@ Write your `torch` version in the run tracker's Notes column (Colab updates it o
 5. **Sharpness (Member B, section 7)**, then **stats (Member C, section 7)**, then **figures + memory table (Member D, section 8)**.
 6. **Report:** each member writes their section; Member E assembles it. Slides are made together.
 
-### Rules (they keep the comparison fair)
+### Rules
 - Official runs only with code from `main` (the notebook always uses `main`; the commit hash is saved in each run summary).
 - Always a **T4** GPU. Never use the test set for decisions. Don't edit `configs/protocol.yaml` without group agreement.
 - Mark each run in the [run tracker](https://docs.google.com/spreadsheets/d/1N3RVhkRKQUPVoQEVH1py46Wgf17-dNeirt4DdYHXcvQ/edit) (todo / running / done / failed).
