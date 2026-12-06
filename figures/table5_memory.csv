@@ -1,0 +1,4 @@
+optimizer,params_M,weights_MB_hand,opt_state_MB_hand,opt_state_MB_code,peak_GPU_MB
+sgd,11.2,42.6,42.6,42.6,1227.6
+adamw,11.2,42.6,85.3,85.3,1269.4
+sfadamw,11.2,42.6,85.3,85.3,1269.4
