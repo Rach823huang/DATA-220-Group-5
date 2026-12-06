@@ -90,11 +90,11 @@ If Colab disconnects, rerun cells 1–4 and then cell 6: finished runs are skipp
 
 | Member | Role | Phase A (seed 0) | Phase B (chosen LR) | Analysis job | Report section |
 |---|---|---|---|---|---|
-| **A** — _name_ | Training lead | sgd 0.05 · adamw 5e-4 | seed 0: sgd · adamw · sfadamw | repo upkeep, merges, bug fixes; checks all 24 runs (T4, same commit, none missing) | Methods & protocol |
-| **B** — _name_ | Sharpness lead | sfadamw 1e-3 · sgd 0.1 | seed 1: sgd · adamw · sfadamw | `src/sharpness.py` on all Phase B checkpoints (section 7) | Sharpness λ_max & step-size stability |
-| **C** — _name_ | Stats lead | adamw 1e-3 · sfadamw 2.5e-3 | seed 2: sgd · adamw · sfadamw | picks Phase B LRs; runs `analysis/stats.py` (section 7) | Results (CIs, ANOVA/TOST, anytime accuracy) |
-| **D** — _name_ | Figures & memory lead | sgd 0.2 · adamw 2e-3 | seed 3: sgd · adamw · sfadamw | runs `analysis/figures.py` (section 8), checks every chart (axis units, legend, caption, grayscale); memory table (hand vs code vs peak) | Figures, memory |
-| **E** — _name_ | Report lead | sfadamw 5e-3 | seed 4: sgd · adamw · sfadamw | optional: one Schedule-Free run without warmup ([response_to_feedback.md](docs/response_to_feedback.md) §2) | Introduction, baselines, discussion, limitations; assembles the report |
+| **A** — Calvin Truong | Training lead | sgd 0.05 · adamw 5e-4 | seed 0: sgd · adamw · sfadamw | repo upkeep, merges, bug fixes; checks all 24 runs (T4, same commit, none missing) | Methods & protocol |
+| **B** — Chinmayi Bolisetty | Sharpness lead | sfadamw 1e-3 · sgd 0.1 | seed 1: sgd · adamw · sfadamw | `src/sharpness.py` on all Phase B checkpoints (section 7) | Sharpness λ_max & step-size stability |
+| **C** — Anastasiia Gogoleva | Stats lead | adamw 1e-3 · sfadamw 2.5e-3 | seed 2: sgd · adamw · sfadamw | picks Phase B LRs; runs `analysis/stats.py` (section 7) | Results (CIs, ANOVA/TOST, anytime accuracy) |
+| **D** — Pablo Nguyen | Figures & memory lead | sgd 0.2 · adamw 2e-3 | seed 3: sgd · adamw · sfadamw | runs `analysis/figures.py` (section 8), checks every chart (axis units, legend, caption, grayscale); memory table (hand vs code vs peak) | Figures, memory |
+| **E** — Rachel Huang | Report lead | sfadamw 5e-3 | seed 4: sgd · adamw · sfadamw | optional: one Schedule-Free run without warmup ([response_to_feedback.md](docs/response_to_feedback.md) §2) | Introduction, baselines, discussion, limitations; assembles the report |
 
 Each member: **4–5 runs ≈ 1.5 GPU-hours**, everyone at the same time on their own Colab. In Phase B each member runs one
 seed for all three optimizers, so a seed's three runs share one person's Colab sessions: any session-to-session GPU
